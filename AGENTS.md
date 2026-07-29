@@ -8,3 +8,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
 # Database Types
 
 Derive database types from the Drizzle Schema - never hand-write custom or partial shapes for table rows. Export `typeof table.$inferSelect` (and `$inferInsert` when needed) from `lib/schema.ts` and import it. When a consumer needs only some columns narrow with `Pick<Row,...>` / `Omit<Row,...>` rather than redeclaring a literal type. Don't add an insert type where `db.insert(...).values()` already enforces the shape.
+
+# JSX Text Encoding
+
+Never write bare `'` or `"` characters inside JSX markup — they trigger the `react/no-unescaped-entities` lint error. Always use the corresponding HTML entity instead:
+
+| Character | Use instead |
+|-----------|-------------|
+| `'`       | `&apos;`    |
+| `"`       | `&quot;`    |
+| `>`       | `&gt;`      |
+| `{`       | `&#123;`    |
+
+This applies to all `.tsx` and `.jsx` files. JavaScript expressions inside `{}` are unaffected.
