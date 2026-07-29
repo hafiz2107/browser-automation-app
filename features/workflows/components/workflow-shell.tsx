@@ -5,6 +5,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
+import { Canvas } from "./canvas"
 import { RightSidebar } from "./right-sidebar"
 
 interface WorkflowShellProps {
@@ -17,11 +18,8 @@ export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
     <ResizablePanelGroup orientation="horizontal" className="size-full">
       <ResizablePanel minSize="30rem">
         <ResizablePanelGroup orientation="vertical">
-          <ResizablePanel
-            minSize="18rem"
-            className="flex items-center justify-center text-sm text-muted-foreground"
-          >
-            Canvas
+          <ResizablePanel minSize="18rem">
+            <Canvas />
           </ResizablePanel>
 
           <ResizableHandle withHandle />
