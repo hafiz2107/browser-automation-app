@@ -5,11 +5,13 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
+import { RightSidebar } from "./right-sidebar"
 
 interface WorkflowShellProps {
   workflowId: string
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
   return (
     <ResizablePanelGroup orientation="horizontal" className="size-full">
@@ -36,13 +38,8 @@ export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
 
       <ResizableHandle withHandle />
 
-      <ResizablePanel
-        defaultSize="16rem"
-        minSize="14rem"
-        maxSize="36rem"
-        className="flex items-center justify-center text-sm text-muted-foreground"
-      >
-        Inspector
+      <ResizablePanel defaultSize="16rem" minSize="14rem" maxSize="36rem">
+        <RightSidebar />
       </ResizablePanel>
     </ResizablePanelGroup>
   )
