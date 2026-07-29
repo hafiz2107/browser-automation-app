@@ -13,10 +13,8 @@ interface WorkflowShellProps {
 export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
   return (
     <ResizablePanelGroup orientation="horizontal" className="size-full">
-      {/* Left: primary column */}
       <ResizablePanel minSize="30rem">
         <ResizablePanelGroup orientation="vertical">
-          {/* Canvas */}
           <ResizablePanel
             minSize="18rem"
             className="flex items-center justify-center text-sm text-muted-foreground"
