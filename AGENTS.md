@@ -14,7 +14,7 @@ Derive database types from the Drizzle Schema - never hand-write custom or parti
 Never write bare `'` or `"` characters inside JSX markup — they trigger the `react/no-unescaped-entities` lint error. Always use the corresponding HTML entity instead:
 
 | Character | Use instead |
-|-----------|-------------|
+| --------- | ----------- |
 | `'`       | `&apos;`    |
 | `"`       | `&quot;`    |
 | `>`       | `&gt;`      |
@@ -22,7 +22,12 @@ Never write bare `'` or `"` characters inside JSX markup — they trigger the `r
 
 This applies to all `.tsx` and `.jsx` files. JavaScript expressions inside `{}` are unaffected.
 
+# ReactFlow
+
+Before writing **any** ReactFlow code (components, hooks, utilities, types, or configuration), you MUST fetch the latest API reference by reading `https://reactflow.dev/llms.txt`. Do **not** rely on training-data knowledge of ReactFlow — APIs, prop names, and import paths change between versions. Use the fetched documentation as the authoritative source for all ReactFlow usage in this project.
+
 <!-- TRIGGER.DEV SKILLS START -->
+
 ## Trigger.dev agent skills
 
 This project has Trigger.dev agent skills installed in `.agents/skills/`. Before writing or changing Trigger.dev code (background tasks, scheduled tasks, realtime, or chat.agent AI agents), load the most relevant skill: `trigger-authoring-chat-agent`, `trigger-authoring-tasks`, `trigger-chat-agent-advanced`, `trigger-cost-savings`, `trigger-getting-started`, `trigger-realtime-and-frontend`.

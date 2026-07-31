@@ -10,14 +10,15 @@ import {
   useEdgesState,
   BackgroundVariant,
   ConnectionLineType,
-  type Node,
   type Edge,
   type OnConnect,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { useCallback, useSyncExternalStore } from "react"
 import { useTheme } from "next-themes"
-import type { ColorMode } from "@xyflow/react"
+import type { ColorMode, NodeTypes } from "@xyflow/react"
+import { StepNode } from "./step-node"
+import { StepNodeType } from "../nodes/node-registry"
 
 function subscribe() {
   return () => {}
@@ -31,37 +32,18 @@ function useMounted() {
   )
 }
 
-const initialNodes: Node[] = [
+const nodeTypes: NodeTypes = { step: StepNode }
+
+const initialNodes: StepNodeType[] = [
   {
-    id: "1",
-    type: "input",
-    data: { label: "Trigger" },
-    position: { x: 250, y: 50 },
-  },
-  {
-    id: "2",
-    data: { label: "Step 1" },
-    position: { x: 150, y: 175 },
-  },
-  {
-    id: "3",
-    data: { label: "Step 2" },
-    position: { x: 350, y: 175 },
-  },
-  {
-    id: "4",
-    type: "output",
-    data: { label: "Result" },
-    position: { x: 250, y: 300 },
+    id: "start",
+    type: "step",
+    position: { x: 0, y: 0 },
+    data: { type: "start", kind: "trigger", title: "Start", values: {} },
   },
 ]
 
-const initialEdges: Edge[] = [
-  { id: "e1-2", source: "1", target: "2", animated: true },
-  { id: "e1-3", source: "1", target: "3", animated: true },
-  { id: "e2-4", source: "2", target: "4" },
-  { id: "e3-4", source: "3", target: "4" },
-]
+const initialEdges: Edge[] = []
 
 export function Canvas() {
   const { resolvedTheme } = useTheme()
@@ -83,6 +65,7 @@ export function Canvas() {
   return (
     <div className="size-full">
       <ReactFlow
+        nodeTypes={nodeTypes}
         nodes={nodes}
         edges={edges}
         onNodesChange={onNodesChange}
