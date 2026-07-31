@@ -1,5 +1,7 @@
 "use client"
 
+import { ReactFlowProvider } from "@xyflow/react"
+
 import {
   ResizableHandle,
   ResizablePanel,
@@ -15,6 +17,7 @@ interface WorkflowShellProps {
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
   return (
+    <ReactFlowProvider>
     <ResizablePanelGroup orientation="horizontal" className="size-full">
       <ResizablePanel minSize="30rem">
         <ResizablePanelGroup orientation="vertical">
@@ -40,5 +43,6 @@ export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
         <RightSidebar />
       </ResizablePanel>
     </ResizablePanelGroup>
+    </ReactFlowProvider>
   )
 }

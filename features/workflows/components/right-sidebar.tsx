@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { MoreHorizontal, Play, Trash2 } from "lucide-react"
+import { useReactFlow, useStore } from "@xyflow/react"
+import { toast } from "sonner"
 
 import {
   Accordion,
@@ -133,8 +135,49 @@ const sections: { kind: StepNodeKind; label: string }[] = [
 const definitions = Object.values(nodeRegistry)
 
 function Palette() {
+  const { addNodes, getNodes, getViewport } = useReactFlow<StepNodeType>()
+
+  const width = useStore((s) => s.width)
+  const height = useStore((s) => s.height)
+
   const add = (type: NodeType) => {
-    void type
+    const def = nodeRegistry[type]
+    const currentNodes = getNodes()
+
+    if (def.kind === "trigger") {
+      const hasTrigger = currentNodes.some((n) => n.data.kind === "trigger")
+      if (hasTrigger) {
+        toast.error("Only one trigger node is allowed per workflow.")
+        return
+      }
+    }
+
+    const sameType = currentNodes.filter((n) => n.data.type === type)
+    const label =
+      sameType.length === 0 ? def.label : `${def.label} ${sameType.length + 1}`
+
+    const { x, y, zoom } = getViewport()
+
+    const centerX =
+      (width / 2 - x) / zoom +
+      (sameType.length === 0 ? 0 : 10 * sameType.length)
+    const centerY =
+      (height / 2 - y) / zoom +
+      (sameType.length === 0 ? 0 : 10 * sameType.length)
+
+    const newNode: StepNodeType = {
+      id: crypto.randomUUID(),
+      type: "step",
+      position: { x: centerX, y: centerY },
+      data: {
+        type,
+        kind: def.kind as StepNodeType["data"]["kind"],
+        title: label,
+        values: {},
+      },
+    }
+
+    addNodes(newNode)
   }
 
   return (
