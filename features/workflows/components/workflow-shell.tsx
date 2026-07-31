@@ -14,8 +14,7 @@ interface WorkflowShellProps {
   workflowId: string
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
+export function WorkflowShell({ workflowId }: WorkflowShellProps) {
   return (
     <ReactFlowProvider>
     <ResizablePanelGroup orientation="horizontal" className="size-full">
@@ -40,7 +39,7 @@ export function WorkflowShell({ workflowId: _ }: WorkflowShellProps) {
       <ResizableHandle withHandle />
 
       <ResizablePanel defaultSize="16rem" minSize="14rem" maxSize="36rem">
-        <RightSidebar />
+        <RightSidebar workflowId={workflowId} />
       </ResizablePanel>
     </ResizablePanelGroup>
     </ReactFlowProvider>
