@@ -11,6 +11,15 @@ export function listWorkflows(orgId: string) {
     .orderBy(desc(workflows.createdAt))
 }
 
+export async function getWorkflow(orgId: string, id: string) {
+  const [workflow] = await db
+    .select()
+    .from(workflows)
+    .where(and(eq(workflows.orgId, orgId), eq(workflows.id, id)))
+
+  return workflow
+}
+
 export async function createWorkflow(orgId: string, name: string) {
   const [workflow] = await db
     .insert(workflows)
@@ -19,19 +28,3 @@ export async function createWorkflow(orgId: string, name: string) {
 
   return workflow
 }
-
-// export async function updateWorkflow(id: string, data: typeof workflows.$inferUpdate) {
-//     return db.update(workflows).set(data).where(eq(workflows.id, id))
-// }
-
-// export async function deleteWorkflow(id: string) {
-//   return db.delete(workflows).where(eq(workflows.id, id))
-// }
-
-// export async function getWorkflowById(id: string) {
-//   return db
-//     .select()
-//     .from(workflows)
-//     .where(eq(workflows.id, id))
-//     .then((res) => res[0])
-// }
