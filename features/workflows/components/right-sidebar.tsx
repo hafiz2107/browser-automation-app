@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { ResizablePanel } from "@/components/ui/resizable"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -78,6 +79,19 @@ function FieldInput({
   value: string
   onChange: (value: string) => void
 }) {
+  if (field.multiLine) {
+    return (
+      <Textarea
+        id={field.key}
+        value={value}
+        placeholder={field.placeholder}
+        rows={4}
+        className="resize-none text-xs"
+        onChange={(e) => onChange(e.target.value)}
+      />
+    )
+  }
+
   return (
     <Input
       id={field.key}
@@ -111,6 +125,7 @@ function Inspector({ node }: { node: StepNodeType | undefined }) {
             <div key={field.key} className="flex flex-col gap-1.5">
               <Label htmlFor={field.key} className="text-xs">
                 {field.label}
+                {field.required && <span className="text-destructive">*</span>}
               </Label>
               <FieldInput
                 field={field}
@@ -272,6 +287,13 @@ export function RightSidebar() {
 
   const selected = useStore((s) => s.nodes.find((n) => n.selected)) as
     StepNodeType | undefined
+
+  const [prevSelectedId, setPrevSelectedId] = useState(selected?.id)
+
+  if (selected && selected.id !== prevSelectedId) {
+    setTab("editor")
+    setPrevSelectedId(selected.id)
+  }
 
   return (
     <ResizablePanel
