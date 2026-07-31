@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm"
 
 import { db } from "@/lib/db"
-import { WorkFlowCreate, workflows } from "@/lib/db/schema"
+import { workflows } from "@/lib/db/schema"
 
 export function listWorkflows(orgId: string) {
   return db
