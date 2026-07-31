@@ -8,7 +8,9 @@ import {
   BackgroundVariant,
   ConnectionLineType,
   type Edge,
+  Panel,
 } from "@xyflow/react"
+import { AvatarStack } from "@liveblocks/react-ui"
 import { useSyncExternalStore } from "react"
 import { useTheme } from "next-themes"
 import type { ColorMode, NodeTypes } from "@xyflow/react"
@@ -92,6 +94,9 @@ export function Canvas() {
         <Controls />
         <MiniMap />
         <Cursors />
+        <Panel position="top-right">
+          <AvatarStack />
+        </Panel>
       </ReactFlow>
     </div>
   )
