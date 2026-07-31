@@ -20,6 +20,7 @@ export default async function WorkflowPage({ params }: WorkflowPageProps) {
 
   await liveblocks.getOrCreateRoom(id, {
     defaultAccesses: [],
+    organizationId: orgId,
     groupsAccesses: {
       [orgId]: ["room:write"],
     },
