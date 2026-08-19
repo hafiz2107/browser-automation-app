@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { auth, runs, tasks } from "@trigger.dev/sdk"
 
-import type { helloWorldTask } from "@/trigger/example"
 import { liveblocks } from "@/lib/liveblocks"
 
 import { createWorkflow, deleteWorkflow, saveWorkflowGraph } from "./data"
 import { WorkflowGraph } from "@/lib/db/schema"
+import type { runWorkflowTask } from "./tasks/run-workflow"
 
 export async function runWorkflowAction({
   graph,
@@ -26,9 +26,16 @@ export async function runWorkflowAction({
 
   await saveWorkflowGraph({ graph, id, orgId })
 
-  const handle = await tasks.trigger<typeof helloWorldTask>("hello-world", {
-    message: "Hello from right-sidebar",
-  })
+  const handle = await tasks.trigger<typeof runWorkflowTask>(
+    "run-workflow",
+    {
+      workflowId: id,
+      orgId,
+    },
+    {
+      tags: [`workflow:${id}`],
+    }
+  )
 
   const publicAccessToken = await auth.createPublicToken({
     scopes: { read: { runs: [handle.id] } },
