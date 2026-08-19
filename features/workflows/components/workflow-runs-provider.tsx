@@ -60,11 +60,6 @@ export type WorkflowRun = RealtimeRun & {
   isLive: boolean
 }
 
-/**
- * Every run for this workflow, newest first, with its steps resolved. A live
- * run only has them on `metadata`; once it settles the final array lands on
- * `output`, so prefer the output and fall back to the metadata.
- */
 export function useWorkflowRunsWithSteps(): WorkflowRun[] {
   const { runs } = useWorkflowRuns()
 

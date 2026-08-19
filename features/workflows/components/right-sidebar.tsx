@@ -44,7 +44,13 @@ import {
   type UpstreamConnection,
 } from "../hooks/use-upstream-connections"
 
-function NodeIcon({ type, className }: { type: NodeType; className?: string }) {
+export function NodeIcon({
+  type,
+  className,
+}: {
+  type: NodeType
+  className?: string
+}) {
   const def = nodeRegistry[type]
   const Icon = def.icon
   return (
