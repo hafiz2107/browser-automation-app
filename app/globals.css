@@ -132,9 +132,34 @@
 }
 
 @layer base {
-
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer !important;
   }
+}
+@keyframes running-border {
+  to {
+    /* One horizontal period of the 45° stripes: 5px * 2 * sqrt(2). */
+    background-position:
+      0 0,
+      14.1421px 0;
+  }
+}
+
+/* Barberpole border for a node that is currently executing: the card colour is
+   clipped to the padding box and the moving stripes fill the border box. */
+@utility running-border {
+  background-image:
+    linear-gradient(var(--color-card), var(--color-card)),
+    repeating-linear-gradient(
+      -45deg,
+      var(--color-blue-500) 0 5px,
+      color-mix(in oklab, white 30%, var(--color-blue-500)) 5px 10px
+    );
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  background-position:
+    0 0,
+    0 0;
+  animation: running-border 0.5s linear infinite;
 }

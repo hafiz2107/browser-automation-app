@@ -24,7 +24,7 @@ function StepNodeComponent({ id, data, selected }: NodeProps<StepNodeType>) {
     <div
       className={cn(
         "max-w-80 min-w-50 rounded-(--radius) border-2 border-border bg-card text-card-foreground",
-        isRunning && "border-blue-500",
+        isRunning && "running-border border-transparent",
         hasFailed && "border-destructive",
         selected && "ring-2 ring-ring ring-offset-2 ring-offset-background"
       )}
