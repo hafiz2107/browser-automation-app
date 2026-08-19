@@ -45,7 +45,10 @@ export const runWorkflowTask = task({
       stagehand = new Stagehand({
         env: "BROWSERBASE",
         apiKey: process.env.BROWSERBASE_API_KEY!,
-        model: "google/gemini-2.5-flash",
+        model: {
+          modelName: "openai/gpt-4.1-nano",
+          apiKey: process.env.OPENAI_API_KEY,
+        },
         disablePino: true,
         disableAPI: true,
       })

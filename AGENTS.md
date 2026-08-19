@@ -5,6 +5,16 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+# Adding a workflow node
+
+Three edits, all under `features/workflows/nodes/`:
+
+1. The impl file (eg: `open-url.ts`) - the node's executer logic
+2. register it in `node-executors.tsx` - the `satisfies` contract make a missing executor a compile error for action nodes,
+3. Add its manifest entry in `node-registry.ts` - kind, label, icon, accent, its input `fields` and the `outputs` downstream nodes can refrence
+
+The run task and the canvas step node are registry-driven - never touch them to add a node.
+
 # Commenting Rule
 
 Only write comments on the code if it requires, DO NOT ADD UNWANTED AND SIMPLE COMMENTS.

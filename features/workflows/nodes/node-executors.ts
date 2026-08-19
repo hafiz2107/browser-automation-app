@@ -1,5 +1,6 @@
 import { Stagehand } from "@browserbasehq/stagehand"
 import { ActionNodeType, NodeType } from "./node-registry"
+import { act } from "./act"
 import { openUrl } from "./open-url"
 
 export type NodeContext = {
@@ -12,5 +13,11 @@ export type NodeExecutor = (ctx: NodeContext) => Promise<unknown>
 export const nodeExecutors: Partial<Record<NodeType, NodeExecutor>> = {
   "open-url": async ({ values, getStageHand }) => {
     return await openUrl({ stagehand: await getStageHand(), url: values.url })
+  },
+  act: async ({ values, getStageHand }) => {
+    return await act({
+      stagehand: await getStageHand(),
+      instruction: values.instruction,
+    })
   },
 } satisfies Record<ActionNodeType, NodeExecutor>
