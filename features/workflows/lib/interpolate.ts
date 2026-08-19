@@ -8,7 +8,7 @@
  * Returns `undefined` when any segment along the way is missing.
  */
 
-const PLACEHOLDER = /\{\{\s*([\w$.[\]]+?)\s*\}\}/g
+const PLACEHOLDER = /\{\{\s*([\w$.\[\]\-]+?)\s*\}\}/g
 
 function getByPath(root: unknown, path: string): unknown {
   // Normalise bracket notation: "items[0]" → "items.0"

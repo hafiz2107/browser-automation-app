@@ -35,6 +35,7 @@ export const runWorkflowTask = task({
         apiKey: process.env.BROWSERBASE_API_KEY!,
         model: "google/gemini-2.5-flash",
         disablePino: true,
+        disableAPI: true,
       })
 
       await stagehand.init()
@@ -43,28 +44,33 @@ export const runWorkflowTask = task({
 
     const nodeOutputs: Record<string, unknown> = {}
 
-    for (const id of order) {
-      const node = byId.get(id)!
-      logger.log(`Running node: ${node.data.title}`)
+    try {
+      for (const id of order) {
+        const node = byId.get(id)!
+        logger.log(`Running node: ${node.data.title}`)
 
-      const executor = nodeExecutors[node.data.type]
+        const executor = nodeExecutors[node.data.type]
 
-      if (executor) {
-        // Resolve any {{ nodeId.field }} placeholders in this node's values
-        // using the outputs collected from all previously-run nodes.
-        const resolvedValues = Object.fromEntries(
-          Object.entries(node.data.values ?? {}).map(([k, v]) => [
-            k,
-            typeof v === "string" ? interpolate(v, nodeOutputs) : v,
-          ])
-        )
+        if (executor) {
+          const resolvedValues = Object.fromEntries(
+            Object.entries(node.data.values ?? {}).map(([k, v]) => [
+              k,
+              typeof v === "string" ? interpolate(v, nodeOutputs) : v,
+            ])
+          )
 
-        const output = await executor({ values: resolvedValues, getStageHand })
-        nodeOutputs[id] = output ?? null
+          logger.log(`RESOLVED VALUES: ${JSON.stringify(resolvedValues)}`)
+
+          const output = await executor({
+            values: resolvedValues,
+            getStageHand,
+          })
+          nodeOutputs[id] = output ?? null
+        }
       }
+    } finally {
+      await stagehand?.close()
     }
-
-    await stagehand?.close()
 
     return { steps: order.length }
   },

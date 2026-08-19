@@ -11,6 +11,6 @@ export type NodeExecutor = (ctx: NodeContext) => Promise<unknown>
 
 export const nodeExecutors: Partial<Record<NodeType, NodeExecutor>> = {
   "open-url": async ({ values, getStageHand }) => {
-    openUrl({ stagehand: await getStageHand(), url: values.url })
+    return await openUrl({ stagehand: await getStageHand(), url: values.url })
   },
 } satisfies Record<ActionNodeType, NodeExecutor>
