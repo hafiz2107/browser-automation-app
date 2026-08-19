@@ -1,9 +1,14 @@
-import { logger, task } from "@trigger.dev/sdk"
+import { logger, metadata, task } from "@trigger.dev/sdk"
 import toposort from "toposort"
 import { getWorkflow } from "../data"
 import { Stagehand } from "@browserbasehq/stagehand"
 import { nodeExecutors } from "../nodes/node-executors"
 import { interpolate } from "../lib/interpolate"
+
+export type RunStep = {
+  nodeId: string
+  status: "pending" | "running" | "done" | "failed"
+}
 
 export const runWorkflowTask = task({
   id: "run-workflow",
@@ -26,6 +31,13 @@ export const runWorkflowTask = task({
 
     logger.log(`Running workflow ${workflow.name}`, { steps: order.length })
 
+    const steps: RunStep[] = order.map((id) => ({
+      nodeId: id,
+      status: "pending",
+    }))
+
+    metadata.set("steps", steps)
+
     let stagehand: Stagehand | undefined
 
     const getStageHand = async (): Promise<Stagehand> => {
@@ -45,33 +57,48 @@ export const runWorkflowTask = task({
     const nodeOutputs: Record<string, unknown> = {}
 
     try {
-      for (const id of order) {
+      for (const [index, id] of order.entries()) {
         const node = byId.get(id)!
+        const step = steps[index]!
         logger.log(`Running node: ${node.data.title}`)
 
         const executor = nodeExecutors[node.data.type]
 
-        if (executor) {
-          const resolvedValues = Object.fromEntries(
-            Object.entries(node.data.values ?? {}).map(([k, v]) => [
-              k,
-              typeof v === "string" ? interpolate(v, nodeOutputs) : v,
-            ])
-          )
+        step.status = "running"
+        metadata.set("steps", steps)
+        await metadata.flush()
 
-          logger.log(`RESOLVED VALUES: ${JSON.stringify(resolvedValues)}`)
+        try {
+          if (executor) {
+            const resolvedValues = Object.fromEntries(
+              Object.entries(node.data.values ?? {}).map(([k, v]) => [
+                k,
+                typeof v === "string" ? interpolate(v, nodeOutputs) : v,
+              ])
+            )
 
-          const output = await executor({
-            values: resolvedValues,
-            getStageHand,
-          })
-          nodeOutputs[id] = output ?? null
+            logger.log(`RESOLVED VALUES: ${JSON.stringify(resolvedValues)}`)
+
+            const output = await executor({
+              values: resolvedValues,
+              getStageHand,
+            })
+            nodeOutputs[id] = output ?? null
+          }
+
+          step.status = "done"
+          metadata.set("steps", steps)
+        } catch (error) {
+          step.status = "failed"
+          metadata.set("steps", steps)
+          await metadata.flush()
+          throw error
         }
       }
     } finally {
       await stagehand?.close()
     }
 
-    return { steps: order.length }
+    return { steps }
   },
 })
