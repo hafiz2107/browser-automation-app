@@ -255,13 +255,10 @@ function ActionsMenu({ workflowId }: { workflowId: string }) {
           variant="destructive"
           disabled={isPending}
           className="text-xs [&_svg:not([class*='size-'])]:size-3.5"
-          onSelect={() => {
+          onSelect={(e) => {
+            e.preventDefault()
             startTransition(async () => {
-              try {
-                await deleteWorkflowAction(workflowId)
-              } catch {
-                toast.error("Failed to delete workflow. Please try again.")
-              }
+              await deleteWorkflowAction(workflowId)
             })
           }}
         >
