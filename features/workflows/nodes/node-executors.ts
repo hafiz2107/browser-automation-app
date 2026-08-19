@@ -1,6 +1,7 @@
 import { Stagehand } from "@browserbasehq/stagehand"
 import { ActionNodeType, NodeType } from "./node-registry"
 import { act } from "./act"
+import { extract } from "./extract"
 import { openUrl } from "./open-url"
 
 export type NodeContext = {
@@ -16,6 +17,12 @@ export const nodeExecutors: Partial<Record<NodeType, NodeExecutor>> = {
   },
   act: async ({ values, getStageHand }) => {
     return await act({
+      stagehand: await getStageHand(),
+      instruction: values.instruction,
+    })
+  },
+  extract: async ({ values, getStageHand }) => {
+    return await extract({
       stagehand: await getStageHand(),
       instruction: values.instruction,
     })

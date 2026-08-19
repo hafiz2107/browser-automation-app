@@ -3,6 +3,7 @@ import {
   Globe,
   MousePointerClick,
   Pointer,
+  ScanText,
   type LucideIcon,
 } from "lucide-react"
 
@@ -89,6 +90,32 @@ export const nodeRegistry = {
       {
         path: "message",
         label: "Message",
+      },
+      {
+        path: "url",
+        label: "URL",
+      },
+    ],
+  },
+  extract: {
+    type: "extract",
+    kind: "action",
+    label: "Extract",
+    icon: ScanText,
+    accent: "bg-amber-500 text-white",
+    fields: [
+      {
+        key: "instruction",
+        label: "Instruction",
+        placeholder: "Extract the price of the first search result",
+        multiLine: true,
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        path: "extraction",
+        label: "Extraction",
       },
       {
         path: "url",
