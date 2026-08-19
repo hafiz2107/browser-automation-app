@@ -3,6 +3,7 @@ import toposort from "toposort"
 import { getWorkflow } from "../data"
 import { Stagehand } from "@browserbasehq/stagehand"
 import { nodeExecutors } from "../nodes/node-executors"
+import { interpolate } from "../lib/interpolate"
 
 export const runWorkflowTask = task({
   id: "run-workflow",
@@ -40,13 +41,27 @@ export const runWorkflowTask = task({
       return stagehand
     }
 
+    const nodeOutputs: Record<string, unknown> = {}
+
     for (const id of order) {
       const node = byId.get(id)!
       logger.log(`Running node: ${node.data.title}`)
 
       const executor = nodeExecutors[node.data.type]
 
-      if (executor) await executor({ values: node.data.values, getStageHand })
+      if (executor) {
+        // Resolve any {{ nodeId.field }} placeholders in this node's values
+        // using the outputs collected from all previously-run nodes.
+        const resolvedValues = Object.fromEntries(
+          Object.entries(node.data.values ?? {}).map(([k, v]) => [
+            k,
+            typeof v === "string" ? interpolate(v, nodeOutputs) : v,
+          ])
+        )
+
+        const output = await executor({ values: resolvedValues, getStageHand })
+        nodeOutputs[id] = output ?? null
+      }
     }
 
     await stagehand?.close()

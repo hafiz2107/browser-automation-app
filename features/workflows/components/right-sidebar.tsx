@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState, useTransition, useRef, useCallback } from "react"
 import { MoreHorizontal, Play, Trash2 } from "lucide-react"
 import { useReactFlow, useStore } from "@xyflow/react"
 import { toast } from "sonner"
@@ -39,6 +39,10 @@ import {
   type StepNodeType,
 } from "@/features/workflows/nodes/node-registry"
 import { validateGraph } from "../lib/validate-graph"
+import {
+  useUpstreamConnections,
+  type UpstreamConnection,
+} from "../hooks/use-upstream-connections"
 
 function NodeIcon({ type, className }: { type: NodeType; className?: string }) {
   const def = nodeRegistry[type]
@@ -80,10 +84,12 @@ function FieldInput({
   field,
   value,
   onChange,
+  onFocus,
 }: {
   field: NodeField
   value: string
   onChange: (value: string) => void
+  onFocus: () => void
 }) {
   if (field.multiLine) {
     return (
@@ -94,6 +100,7 @@ function FieldInput({
         rows={4}
         className="resize-none text-xs"
         onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
       />
     )
   }
@@ -104,12 +111,37 @@ function FieldInput({
       value={value}
       placeholder={field.placeholder}
       onChange={(e) => onChange(e.target.value)}
+      onFocus={onFocus}
     />
   )
 }
 
 function Inspector({ node }: { node: StepNodeType | undefined }) {
   const { updateNodeData } = useReactFlow<StepNodeType>()
+  // Tracks which field key was most recently focused so chip clicks land there.
+  const activeFieldKeyRef = useRef<string | null>(null)
+  const connections = useUpstreamConnections()
+
+  const insertToken = useCallback(
+    (
+      token: string,
+      def: NodeDefinition,
+      currentValues: Record<string, string>
+    ) => {
+      // Fall back to the first field if nothing has been focused yet.
+      const targetKey = activeFieldKeyRef.current ?? def.fields[0]?.key
+      if (!targetKey || !node) return
+
+      updateNodeData(node.id, {
+        values: {
+          ...currentValues,
+          [targetKey]: (currentValues[targetKey] ?? "") + token,
+        },
+      })
+    },
+    [node, updateNodeData]
+  )
+
   if (!node) {
     return (
       <Section title="Editor">
@@ -136,6 +168,9 @@ function Inspector({ node }: { node: StepNodeType | undefined }) {
               <FieldInput
                 field={field}
                 value={values[field.key] ?? ""}
+                onFocus={() => {
+                  activeFieldKeyRef.current = field.key
+                }}
                 onChange={(value) => {
                   updateNodeData(node.id, {
                     values: {
@@ -147,6 +182,45 @@ function Inspector({ node }: { node: StepNodeType | undefined }) {
               />
             </div>
           ))
+        )}
+
+        {connections.length > 0 && (
+          <div className="flex flex-col gap-1.5">
+            <p className="text-xs font-medium text-muted-foreground">
+              Connections
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {connections.map((conn: UpstreamConnection) => {
+                const connDef =
+                  nodeRegistry[conn.nodeType as keyof typeof nodeRegistry]
+                const Icon = connDef?.icon
+                return (
+                  <button
+                    key={conn.token}
+                    type="button"
+                    title={conn.token}
+                    onClick={() => insertToken(conn.token, def, values)}
+                    className={cn(
+                      "flex items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5",
+                      "text-xs text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                    )}
+                  >
+                    {Icon && (
+                      <span
+                        className={cn(
+                          "flex size-4 shrink-0 items-center justify-center rounded-sm",
+                          connDef.accent
+                        )}
+                      >
+                        <Icon className="size-2.5" />
+                      </span>
+                    )}
+                    {conn.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         )}
       </div>
     </Section>
@@ -352,7 +426,7 @@ export function RightSidebar({ workflowId }: { workflowId: string }) {
           <Palette />
         </TabsContent>
         <TabsContent value="editor" className="flex min-h-0 flex-col">
-          <Inspector node={selected} />
+          <Inspector key={selected?.id} node={selected} />
         </TabsContent>
       </Tabs>
     </ResizablePanel>

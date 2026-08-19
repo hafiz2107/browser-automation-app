@@ -11,6 +11,11 @@ export type NodeField = {
   required?: boolean
 }
 
+export type NodeOutput = {
+  path: string
+  label: string
+}
+
 export type NodeDefinition = {
   type: string
   kind: StepNodeKind
@@ -18,6 +23,7 @@ export type NodeDefinition = {
   icon: LucideIcon
   accent: string
   fields: NodeField[]
+  outputs: NodeOutput[]
 }
 
 export const nodeRegistry = {
@@ -28,6 +34,7 @@ export const nodeRegistry = {
     icon: MousePointerClick,
     accent: "bg-blue-500 text-white",
     fields: [],
+    outputs: [],
   },
   "open-url": {
     type: "open-url",
@@ -41,6 +48,16 @@ export const nodeRegistry = {
         label: "URL",
         placeholder: "https://youtube.com",
         required: true,
+      },
+    ],
+    outputs: [
+      {
+        path: "url",
+        label: "URL",
+      },
+      {
+        path: "title",
+        label: "Title",
       },
     ],
   },
