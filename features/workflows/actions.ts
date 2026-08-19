@@ -3,14 +3,29 @@
 import { auth as clerkAuth } from "@clerk/nextjs/server"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { auth, tasks } from "@trigger.dev/sdk"
+import { auth, runs, tasks } from "@trigger.dev/sdk"
 
 import type { helloWorldTask } from "@/trigger/example"
 import { liveblocks } from "@/lib/liveblocks"
 
-import { createWorkflow, deleteWorkflow } from "./data"
+import { createWorkflow, deleteWorkflow, saveWorkflowGraph } from "./data"
+import { WorkflowGraph } from "@/lib/db/schema"
 
-export async function runWorkflowAction() {
+export async function runWorkflowAction({
+  graph,
+  id,
+}: {
+  id: string
+  graph: WorkflowGraph
+}) {
+  const { orgId } = await clerkAuth()
+
+  if (!orgId) {
+    throw new Error("No active organization")
+  }
+
+  await saveWorkflowGraph({ graph, id, orgId })
+
   const handle = await tasks.trigger<typeof helloWorldTask>("hello-world", {
     message: "Hello from right-sidebar",
   })
@@ -58,4 +73,14 @@ export async function deleteWorkflowAction(workflowId: string) {
 
   revalidatePath("/workflows", "layout")
   redirect("/")
+}
+
+export async function cancelWorkflowRunAction(runId: string) {
+  const { orgId } = await clerkAuth()
+
+  if (!orgId) {
+    throw new Error("No active organization")
+  }
+
+  await runs.cancel(runId)
 }
