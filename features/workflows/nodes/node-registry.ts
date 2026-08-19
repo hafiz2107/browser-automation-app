@@ -3,6 +3,7 @@ import {
   Bot,
   Eye,
   Globe,
+  Mail,
   MousePointerClick,
   Pointer,
   ScanText,
@@ -190,6 +191,40 @@ export const nodeRegistry = {
       {
         path: "url",
         label: "URL",
+      },
+    ],
+  },
+  "send-email": {
+    type: "send-email",
+    kind: "action",
+    label: "Send Email",
+    icon: Mail,
+    accent: "bg-indigo-500 text-white",
+    fields: [
+      {
+        key: "to",
+        label: "To",
+        placeholder: "delivered@resend.dev",
+        required: true,
+      },
+      {
+        key: "subject",
+        label: "Subject",
+        placeholder: "Your workflow finished",
+        required: true,
+      },
+      {
+        key: "body",
+        label: "Body",
+        placeholder: "Write the email body here",
+        multiLine: true,
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        path: "id",
+        label: "Email ID",
       },
     ],
   },
