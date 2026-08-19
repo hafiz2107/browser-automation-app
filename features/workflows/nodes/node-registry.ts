@@ -1,5 +1,6 @@
 import type { Node } from "@xyflow/react"
 import {
+  Eye,
   Globe,
   MousePointerClick,
   Pointer,
@@ -116,6 +117,40 @@ export const nodeRegistry = {
       {
         path: "extraction",
         label: "Extraction",
+      },
+      {
+        path: "url",
+        label: "URL",
+      },
+    ],
+  },
+  observe: {
+    type: "observe",
+    kind: "action",
+    label: "Observe",
+    icon: Eye,
+    accent: "bg-sky-500 text-white",
+    fields: [
+      {
+        key: "instruction",
+        label: "Instruction",
+        placeholder: "Find the add to cart buttons",
+        multiLine: true,
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        path: "matches",
+        label: "Matches",
+      },
+      {
+        path: "matches[0].selector",
+        label: "First match · Selector",
+      },
+      {
+        path: "matches[0].description",
+        label: "First match · Description",
       },
       {
         path: "url",
