@@ -53,23 +53,44 @@ function toSteps(value: unknown): RunStep[] | undefined {
   return Array.isArray(value) ? (value as RunStep[]) : undefined
 }
 
-const LIVE_STATUSES = ["QUEUED", "EXECUTING"]
+type RealtimeRun = WorkflowRunsContextValue["runs"][number]
 
-export function useLatestRunSteps(): { steps: RunStep[]; isLive: boolean } {
+export type WorkflowRun = RealtimeRun & {
+  steps: RunStep[]
+  isLive: boolean
+}
+
+/**
+ * Every run for this workflow, newest first, with its steps resolved. A live
+ * run only has them on `metadata`; once it settles the final array lands on
+ * `output`, so prefer the output and fall back to the metadata.
+ */
+export function useWorkflowRunsWithSteps(): WorkflowRun[] {
   const { runs } = useWorkflowRuns()
 
-  return useMemo(() => {
-    const latest = runs.reduce<(typeof runs)[number] | undefined>(
-      (newest, run) =>
-        !newest || run.createdAt > newest.createdAt ? run : newest,
-      undefined
-    )
+  return useMemo(
+    () =>
+      runs
+        .map((run) => ({
+          ...run,
+          steps:
+            toSteps(run.output?.steps) ?? toSteps(run.metadata?.steps) ?? [],
+          isLive: run.isQueued || run.isExecuting || run.isWaiting,
+        }))
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+    [runs]
+  )
+}
 
-    if (!latest) return { steps: [], isLive: false }
+export function useLatestRun(): WorkflowRun | undefined {
+  return useWorkflowRunsWithSteps()[0]
+}
 
-    const steps =
-      toSteps(latest.output?.steps) ?? toSteps(latest.metadata?.steps) ?? []
+export function useLatestRunSteps(): { steps: RunStep[]; isLive: boolean } {
+  const latest = useLatestRun()
 
-    return { steps, isLive: LIVE_STATUSES.includes(latest.status) }
-  }, [runs])
+  return {
+    steps: latest?.steps ?? [],
+    isLive: latest?.isLive ?? false,
+  }
 }

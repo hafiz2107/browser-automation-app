@@ -4,10 +4,21 @@ import { getWorkflow } from "../data"
 import { Stagehand } from "@browserbasehq/stagehand"
 import { nodeExecutors } from "../nodes/node-executors"
 import { interpolate } from "../lib/interpolate"
+import type { NodeType } from "../nodes/node-registry"
+import { toStepError, toStepOutput, type JsonValue } from "../lib/step-output"
+
+export type RunStepStatus = "pending" | "running" | "done" | "failed"
 
 export type RunStep = {
   nodeId: string
-  status: "pending" | "running" | "done" | "failed"
+  nodeType: NodeType
+  title: string
+  status: RunStepStatus
+  startedAt: number | null
+  finishedAt: number | null
+  durationMs: number | null
+  output: JsonValue
+  error: string | null
 }
 
 export const runWorkflowTask = task({
@@ -31,10 +42,20 @@ export const runWorkflowTask = task({
 
     logger.log(`Running workflow ${workflow.name}`, { steps: order.length })
 
-    const steps: RunStep[] = order.map((id) => ({
-      nodeId: id,
-      status: "pending",
-    }))
+    const steps: RunStep[] = order.map((id) => {
+      const node = byId.get(id)!
+      return {
+        nodeId: id,
+        nodeType: node.data.type,
+        title: node.data.title,
+        status: "pending",
+        startedAt: null,
+        finishedAt: null,
+        durationMs: null,
+        output: null,
+        error: null,
+      }
+    })
 
     metadata.set("steps", steps)
 
@@ -60,6 +81,11 @@ export const runWorkflowTask = task({
 
     const nodeOutputs: Record<string, unknown> = {}
 
+    const finish = (step: RunStep) => {
+      step.finishedAt = Date.now()
+      step.durationMs = step.finishedAt - (step.startedAt ?? step.finishedAt)
+    }
+
     try {
       for (const [index, id] of order.entries()) {
         const node = byId.get(id)!
@@ -69,6 +95,7 @@ export const runWorkflowTask = task({
         const executor = nodeExecutors[node.data.type]
 
         step.status = "running"
+        step.startedAt = Date.now()
         metadata.set("steps", steps)
         await metadata.flush()
 
@@ -88,12 +115,17 @@ export const runWorkflowTask = task({
               getStageHand,
             })
             nodeOutputs[id] = output ?? null
+            step.output = toStepOutput(output)
           }
 
           step.status = "done"
+          finish(step)
           metadata.set("steps", steps)
+          await metadata.flush()
         } catch (error) {
           step.status = "failed"
+          step.error = toStepError(error)
+          finish(step)
           metadata.set("steps", steps)
           await metadata.flush()
           throw error
