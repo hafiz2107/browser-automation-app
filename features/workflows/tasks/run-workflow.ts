@@ -46,7 +46,7 @@ export const runWorkflowTask = task({
         env: "BROWSERBASE",
         apiKey: process.env.BROWSERBASE_API_KEY!,
         model: {
-          modelName: "openai/gpt-4.1-nano",
+          modelName: "openai/gpt-4o",
           apiKey: process.env.OPENAI_API_KEY,
         },
         disablePino: true,

@@ -1,5 +1,6 @@
 import type { Node } from "@xyflow/react"
 import {
+  Bot,
   Eye,
   Globe,
   MousePointerClick,
@@ -151,6 +152,40 @@ export const nodeRegistry = {
       {
         path: "matches[0].description",
         label: "First match · Description",
+      },
+      {
+        path: "url",
+        label: "URL",
+      },
+    ],
+  },
+  agent: {
+    type: "agent",
+    kind: "action",
+    label: "Agent",
+    icon: Bot,
+    accent: "bg-rose-500 text-white",
+    fields: [
+      {
+        key: "instruction",
+        label: "Instruction",
+        placeholder: "Search for the stock price of NVDA and open the chart",
+        multiLine: true,
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        path: "success",
+        label: "Success",
+      },
+      {
+        path: "message",
+        label: "Message",
+      },
+      {
+        path: "completed",
+        label: "Completed",
       },
       {
         path: "url",

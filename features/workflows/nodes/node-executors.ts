@@ -1,6 +1,7 @@
 import { Stagehand } from "@browserbasehq/stagehand"
 import { ActionNodeType, NodeType } from "./node-registry"
 import { act } from "./act"
+import { agent } from "./agent"
 import { extract } from "./extract"
 import { observe } from "./observe"
 import { openUrl } from "./open-url"
@@ -30,6 +31,12 @@ export const nodeExecutors: Partial<Record<NodeType, NodeExecutor>> = {
   },
   observe: async ({ values, getStageHand }) => {
     return await observe({
+      stagehand: await getStageHand(),
+      instruction: values.instruction,
+    })
+  },
+  agent: async ({ values, getStageHand }) => {
+    return await agent({
       stagehand: await getStageHand(),
       instruction: values.instruction,
     })
