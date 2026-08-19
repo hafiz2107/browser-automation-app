@@ -4,7 +4,6 @@ import {
   ReactFlow,
   Background,
   Controls,
-  MiniMap,
   BackgroundVariant,
   ConnectionLineType,
   type Edge,
@@ -92,7 +91,6 @@ export function Canvas() {
       >
         <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
         <Controls />
-        <MiniMap />
         <Cursors />
         <Panel position="top-right">
           <AvatarStack />
